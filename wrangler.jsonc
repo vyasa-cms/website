@@ -1,7 +1,9 @@
-// vyasa.site on Cloudflare: a Worker that only serves the static export in
-// out/ (no script). Deploy with `npx wrangler deploy` after `pnpm build`.
+// vyasa.site on Cloudflare: serves the static export in out/ and forwards
+// ACME HTTP-01 challenges to origin.vyasa.site during host migration.
+// Deploy with `npx wrangler deploy` after `pnpm build`.
 {
   "name": "vyasa-site",
+  "main": "./worker.mjs",
   "compatibility_date": "2026-10-01",
   // Only the domain serves the site.
   "workers_dev": false,
@@ -12,6 +14,8 @@
   ],
   "assets": {
     "directory": "./out",
+    "binding": "ASSETS",
+    "run_worker_first": ["/.well-known/acme-challenge/*"],
     // Pretty URLs (/docs/themes for docs/themes.html) and the site's own 404 page.
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
